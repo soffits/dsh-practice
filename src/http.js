@@ -1,4 +1,3 @@
-/** Small helpers shared by the route files: JSON answers, strict input checks, the sign-in wrapper. */
 import { viewerOf } from './people.js'
 
 export const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' }
@@ -29,13 +28,11 @@ export async function body(request) {
   }
 }
 
-/** A value that must match `pattern`, or a 400 naming the field. */
 export function checked(value, pattern, field) {
   if (typeof value !== 'string' || !pattern.test(value)) throw fail(400, `Check ${field}.`)
   return value
 }
 
-/** An optional finite number in [min, max], or undefined. */
 export function numeric(value, field, { min = 0, max = 1000 } = {}) {
   if (value === undefined || value === null || value === '') return undefined
   const number = Number(value)
@@ -43,10 +40,6 @@ export function numeric(value, field, { min = 0, max = 1000 } = {}) {
   return number
 }
 
-/**
- * Wrap a route: who is asking comes from `requestIdentity` per request; a person with no learner folder
- * name gets the route's `empty` answer (a state to show, not an error).
- */
 export function guard({ people, identity, settings, log = () => {} }, fn, { empty } = {}) {
   return async request => {
     try {

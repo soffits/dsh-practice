@@ -1,10 +1,7 @@
-/** One recorded or written answer: what was sent, how its analysis is going, what came out, and the way to ask the tutor about it. */
 import { write, url } from './api.js'
 import { SPEAKING_SIGNALS, metricText, short, when } from './format.js'
 import { ask, Btn, canAsk, Glyph, h, K, P, Problem, React, SkillTile, useState } from './ui.js'
 
-
-/** How an attempt stands: what the card says and which tone it gets. */
 export function stateOf(attempt) {
   if (attempt.analysing === 'running') return { id: 'analysing', tone: 'accent' }
   if (attempt.analysing === 'interrupted') return { id: 'interrupted', tone: 'warn' }
@@ -31,15 +28,6 @@ function Analysing({ attempt, t }) {
     h('p', { className: 'pr-note' }, t('attempt.analysingNote')))
 }
 
-/**
- * @param {object} o
- * @param {object} o.attempt - `attempt show` plus `analysing`
- * @param {string} o.title - the task's name
- * @param {string} o.lang
- * @param {string} o.learner
- * @param {(key: string, params?: object) => string} o.t
- * @param {() => void} [o.onChanged] - after an action that changes data
- */
 export function AttemptCard({ attempt, title, lang, learner, t, onChanged }) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState(null)

@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// A stand-in for the `practice` command: logs its arguments and answers canned JSON, so tests need no real tool.
-// FAKE_PRACTICE_LOG: file to append each call's argv to. FAKE_PRACTICE_SLEEP_MS: delay for attempt add/analyze.
-// FAKE_PRACTICE_FAIL: a message; every call fails with it. FAKE_PRACTICE_TOUCH: a file to write when attempt add runs.
 import { appendFileSync, writeFileSync } from 'node:fs'
 const argv = process.argv.slice(2)
 if (process.env.FAKE_PRACTICE_LOG) appendFileSync(process.env.FAKE_PRACTICE_LOG, `${JSON.stringify({ argv, cwd: process.cwd(), root: process.env.PRACTICE_ROOT })}\n`)

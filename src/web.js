@@ -1,4 +1,3 @@
-/** The page's browser modules (web/*.js and *.css) served by exact routes under /api/practice/web, with a content tag so a changed file is fetched again and an unchanged one is not. */
 import { createHash } from 'node:crypto'
 import { readdirSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'

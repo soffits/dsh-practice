@@ -1,4 +1,3 @@
-/** Progress: how practice has gone, per skill, in speaking signals, sound streaks, recurring errors and sessions. Trends compare a learner with herself; nothing here is a score. */
 import { read } from './api.js'
 import { AttemptCard } from './attempt.js'
 import { TREND_SIGNALS, metricText, short, when } from './format.js'

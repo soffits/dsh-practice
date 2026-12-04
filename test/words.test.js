@@ -2,7 +2,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { apply } from '../index.js'
 
-/** The least of a Cordis context that `apply` touches. */
 function fakeContext() {
   const warnings = []
   const registered = []

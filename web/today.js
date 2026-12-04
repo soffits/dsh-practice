@@ -1,4 +1,3 @@
-/** The Today view: before a session, today's plan and a way to start it; during one, its items to do, and finishing it. */
 import { read, write } from './api.js'
 import { nextItem, sessionProgress, short } from './format.js'
 import { counted } from './plural.js'
@@ -63,7 +62,6 @@ function Start({ data, lang, t, learner, onStarted }) {
     h(Problem, null, problem))
 }
 
-/** The result of a finished session: points for what was done, with whatever the ledger answered. */
 export function Finished({ session, t, onClose }) {
   const points = session.points ?? {}
   const balance = points.response?.summary?.balance
@@ -78,7 +76,6 @@ export function Finished({ session, t, onClose }) {
     h(Btn, { variant: 'ghost', onClick: onClose }, t('close')))
 }
 
-/** A recording whose job failed or lost its process: what happened, and a way to clear it. */
 function JobProblems({ jobs, t, onDismissed }) {
   const dismiss = async id => { try { await write('job/dismiss', { id }) } finally { onDismissed() } }
   return jobs.filter(job => job.state !== 'running').map(job => h('div', { key: job.id, className: 'pr-jobProblem', role: 'alert' },
@@ -116,14 +113,6 @@ function FinishBar({ session, lang, t, onFinished, onAbandoned }) {
     h(Problem, null, problem))
 }
 
-/**
- * @param {object} o
- * @param {object} o.data - the state answer
- * @param {(key: string, params?: object) => string} o.t
- * @param {() => void} o.reload
- * @param {() => void} o.goReview
- * @param {(session: object) => void} o.onFinished
- */
 export function Today({ data, t, reload, goReview, onFinished }) {
   const { session, lang, attempts } = data
   const learner = data.learner.id

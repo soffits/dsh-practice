@@ -1,8 +1,3 @@
-/**
- * Recordings: the upload of a clip (a streamed request body, written to a job folder and handed
- * to `practice attempt add --audio`) and playing a stored clip back to its owner, with byte ranges
- * (Safari will not play audio without them).
- */
 import { execFile } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { readdir, rename, rm, stat } from 'node:fs/promises'
@@ -11,7 +6,6 @@ import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { ATTEMPT, ITEM, LANG, LESSON, LESSON_ITEMS, SESSION, TASK, checked, fail, json, numeric } from './http.js'
 
-/** What MediaRecorder produces in each browser, by media type; the extension is what `practice` and ffmpeg see. */
 export const CLIP_TYPES = Object.freeze({
   'audio/webm': '.webm',
   'audio/ogg': '.ogg',
@@ -31,11 +25,6 @@ const PLAY_TYPES = Object.freeze({ '.webm': 'audio/webm', '.ogg': 'audio/ogg', '
 const MIN_BYTES = 1500
 const REMUX_MS = 30_000
 
-/**
- * A browser writes WebM as a live stream, with no duration in it, so a player shows 0:00 / 0:00 and cannot seek.
- * Copying the streams into a fresh file with ffmpeg writes the duration. Where ffmpeg is missing or fails the
- * clip stays as it came: the recording is what matters, the duration is a courtesy.
- */
 export async function withDuration(path, env) {
   if (!path.endsWith('.webm')) return
   const fixed = `${path}.fixed.webm`
@@ -48,7 +37,6 @@ export async function withDuration(path, env) {
 
 export const mediaType = header => String(header ?? '').split(';')[0].trim().toLowerCase()
 
-/** A transform that fails the stream once more than `limit` bytes went through. */
 function capped(limit) {
   let seen = 0
   return new Transform({
@@ -59,14 +47,6 @@ function capped(limit) {
   })
 }
 
-/**
- * POST /api/practice/attempt/audio?lang&session&item&task&variant&minutes&lesson&lesson_items, body: the clip
- * (`lesson` makes it a repeat-after-me of a foundations lesson, `lesson_items` the item ids that were repeated).
- * @param {object} o
- * @param {ReturnType<import('./jobs.js').createJobs>} o.jobs
- * @param {number} o.maxBytes
- * @param {NodeJS.ProcessEnv} [o.env] - where `ffmpeg` is looked up
- */
 export function uploadRoute({ jobs, maxBytes, env = process.env }) {
   return async (request, viewer) => {
     const query = new URL(request.url).searchParams
@@ -108,7 +88,6 @@ export function uploadRoute({ jobs, maxBytes, env = process.env }) {
   }
 }
 
-/** A file answered whole or by byte range; Safari will not play audio without ranges. */
 async function serve(path, type, request, cache) {
   const { size } = await stat(path)
   const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') ?? '')
@@ -121,7 +100,6 @@ async function serve(path, type, request, cache) {
   return new Response(Readable.toWeb(createReadStream(path, { start, end })), { status: 206, headers: { ...common, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) } })
 }
 
-/** GET /api/practice/attempt/clip?lang&id: the clip kept with an attempt, to its owner only. */
 export function playRoute({ practice }) {
   return async (request, viewer) => {
     const query = new URL(request.url).searchParams
@@ -137,10 +115,8 @@ export function playRoute({ practice }) {
   }
 }
 
-/** The example audio the practice tool made: `audio/<hash>.<ext>` or `audio/listen-<hash>.<ext>` in a language folder. */
 const EXAMPLE_CLIP = /^audio\/(?:[0-9a-f]{12}|listen-[0-9a-f]{8})\.(mp3|ogg|wav|m4a)$/
 
-/** GET /api/practice/audio?lang&file: an example clip (named by content, so it can be cached for good), to its learner only. */
 export function exampleRoute({ practice }) {
   return async (request, viewer) => {
     const query = new URL(request.url).searchParams

@@ -1,31 +1,3 @@
-/**
- * The page's API: exact Fetch routes under DSH's `/api`, so DSH admits the browser first and the
- * sign-in plugin's `requestIdentity` sees the request. Every answer is decided here per request
- * and comes from the `practice` command, one call per view where the command can answer it at once;
- * nothing is kept between requests.
- *
- *   GET  /api/practice/state?lang=        who, languages, status, the open session (or today's plan), its attempts, running jobs (`overview`)
- *   GET  /api/practice/plan?lang=&minutes=  today's plan for a time budget
- *   GET  /api/practice/review?lang=       due cards, with answers (the page hides them until asked)
- *   GET  /api/practice/progress?lang=     progress, facts, recent sessions and attempts (`progress --recent`)
- *   GET  /api/practice/lessons?lang=      the foundations lessons with their state (`lesson list`)
- *   GET  /api/practice/lesson?lang=&id=   one lesson with its items and clips (`lesson show`; the next lesson without an id)
- *   GET  /api/practice/lesson/listen?lang=&id=  the lesson as one listen-and-repeat file: { file }
- *   POST /api/practice/lesson/done        { lang, lesson, session?, minutes? }
- *   GET  /api/practice/audio?lang=&file=  an example clip from the practice tool, with byte ranges
- *   POST /api/practice/session/start      { lang, minutes?, focus? }
- *   POST /api/practice/session/finish     { lang, session, minutes? }
- *   POST /api/practice/session/abandon    { lang, session }
- *   POST /api/practice/review/grade       { lang, session?, grades: [{ card, rating, answer? }] }
- *   POST /api/practice/attempt/text       { lang, session?, item?, task, variant?, text, minutes? }
- *   POST /api/practice/attempt/objective  { lang, session?, item?, task, variant?, correct, total, minutes? }
- *   POST /api/practice/attempt/audio      query (lang, session, item, task, variant, minutes, lesson, lesson_items) + the clip as the body: starts a job, answers { job }
- *   POST /api/practice/attempt/analyze    { lang, attempt }: analysis again, as a job
- *   GET  /api/practice/attempt/clip       ?lang&id: the stored clip, with byte ranges
- *   POST /api/practice/job/dismiss        { id }
- *   GET  /api/practice/events             text/event-stream: a notice whenever the learner's data or jobs change
- *   GET  /api/practice/words              the page's words by language tag
- */
 import { personHash } from './jobs.js'
 import { exampleRoute, playRoute, uploadRoute } from './audio.js'
 import { ATTEMPT, CARD, ITEM, LANG, LESSON, RATINGS, SESSION, TASK, body, checked, fail, get, guard, json, numeric, post } from './http.js'
@@ -38,13 +10,6 @@ const RECENT_SESSIONS = 5
 const REVIEW_BATCH = 40
 const SKILLS = ['listening', 'reading', 'writing', 'speaking']
 
-/**
- * The page's words, read from the folder on every call. They don't depend on the practice root, so they are served
- * even when the rest is not (the sidebar entry then still has its label).
- * @param {object} o
- * @param {() => Promise<object>} o.strings
- * @param {(error: Error) => void} [o.log]
- */
 export function wordsRoute({ strings, log }) {
   return get(`${PREFIX}/words`, async () => {
     try {
@@ -56,24 +21,12 @@ export function wordsRoute({ strings, log }) {
   })
 }
 
-/**
- * @param {object} o
- * @param {ReturnType<import('./practice.js').createPractice>} o.practice
- * @param {ReturnType<import('./jobs.js').createJobs>} o.jobs
- * @param {ReturnType<import('./changes.js').createChanges>} o.changes
- * @param {ReturnType<import('./people.js').createPeople>} o.people
- * @param {() => any} o.identity - the requestIdentity service now, if any
- * @param {{ owner: string, learners: Record<string, string> }} o.settings
- * @param {number} o.maxClipBytes
- * @param {(error: Error) => void} [o.log]
- */
 export function createRoutes({ practice, jobs, changes, people, identity, settings, maxClipBytes, log }) {
   const secured = (fn, options) => guard({ people, identity, settings, log }, fn, options)
   const empty = viewer => ({ me: { person: viewer.person, name: viewer.name }, learner: null })
   const call = (viewer, lang, args) => practice.run(viewer.learner, ['--lang', lang, ...args])
   const langOf = request => checked(new URL(request.url).searchParams.get('lang') ?? '', LANG, 'lang')
 
-  /** Each attempt with whether its analysis is under way, interrupted (pending with no job running) or not pending. */
   const marked = (attempts, running) => attempts.map(attempt => ({ ...attempt, analysing: attempt.speech?.status === 'pending' ? (running ? 'running' : 'interrupted') : null }))
   const runningIn = (jobsOfPerson, lang) => jobsOfPerson.filter(job => job.lang === lang)
 
@@ -166,7 +119,6 @@ export function createRoutes({ practice, jobs, changes, people, identity, settin
     return json(200, await call(viewer, lang, [...args, ...grades]))
   })
 
-  /** The arguments shared by the text and objective attempts: where it belongs and how long it took. */
   function placement(value) {
     const args = ['attempt', 'add', '--task', checked(value.task, TASK, 'task')]
     if (value.session) args.push('--session', checked(value.session, SESSION, 'session'))
@@ -233,7 +185,7 @@ export function createRoutes({ practice, jobs, changes, people, identity, settin
         stop = () => { unlisten(); clearInterval(beat) }
         request.signal?.addEventListener('abort', () => {
           stop()
-          try { controller.close() } catch { /* already closed */ }
+          try { controller.close() } catch { }
         }, { once: true })
       },
       cancel() { stop() },

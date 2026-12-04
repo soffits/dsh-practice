@@ -1,10 +1,3 @@
-/**
- * Answering a speaking task aloud: the prompt, the preparation and response timers from the task's
- * format, the recorder, a listen-back, and sending the clip to be analysed.
- *
- * idle -> (prep) -> recording -> recorded -> sending -> idle. A browser that cannot record here
- * (a plain http page, no microphone API, an old browser) still lets the person choose an audio file.
- */
 import { upload } from './api.js'
 import { clock } from './format.js'
 import { closeStream, openMicrophone, reasonOf, recordingBlocker, startRecording } from './recorder.js'
@@ -12,7 +5,6 @@ import { ask, Btn, canAsk, Glyph, h, K, Problem, React, useCallback, useEffect, 
 
 const TICK_MS = 200
 
-/** A countdown over `seconds` that calls `onZero` once; returns the seconds left and the seconds spent. */
 function useTimer(running, seconds, onZero) {
   const [spent, setSpent] = useState(0)
   const zero = useRef(onZero)
@@ -52,14 +44,6 @@ export function Prompt({ item, t, learner, lang, session }) {
     item.hint && h('p', { className: 'pr-note' }, item.hint))
 }
 
-/**
- * @param {object} o
- * @param {object} o.item - a plan item: name, prompt, hint, prep_s, response_s, minutes, task, variant, id
- * @param {string} o.session
- * @param {string} o.lang
- * @param {(key: string, params?: object) => string} o.t
- * @param {() => void} o.onSent
- */
 export function SpeakingPanel({ item, session, lang, learner, t, onSent }) {
   const [phase, setPhase] = useState('idle')
   const [problem, setProblem] = useState(null)

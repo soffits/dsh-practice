@@ -1,16 +1,10 @@
-/**
- * Foundations lessons: a tiny explanation, every item to hear (normal and slow) and repeat, the whole lesson as one
- * listen-and-repeat file, and marking it done. The same body is a task of today's session and a page of the Lessons view.
- */
 import { read, upload, write } from './api.js'
 import { Clip, PlayButton, clipUrl, play, useStopOnUnmount } from './player.js'
 import { closeStream, reasonOf, recordingBlocker, startRecording } from './recorder.js'
 import { Btn, Empty, Glyph, h, K, P, Problem, React, Section, useCallback, useEffect, useRef, useState } from './ui.js'
 
-/** What to show for an item: its text (both words of a minimal pair). */
 const shown = item => item.pair ? item.pair.join(' / ') : (item.show ?? item.say)
 
-/** Recording a repeat of some of a lesson's items: one at a time, sent when stopped, analysed in a job. */
 function useRepeat({ lang, lesson, session, item, onSent, t }) {
   const [active, setActive] = useState(null)
   const [sending, setSending] = useState(false)
@@ -81,7 +75,6 @@ function RepeatResult({ attempt, t }) {
     (repeat || failed) && h('p', { className: 'pr-note' }, t(failed ? 'lesson.failedNote' : 'lesson.lowReliability')))
 }
 
-/** The whole lesson as one file: made on first use, then played. */
 function ListenAll({ lang, lesson, t }) {
   const [state, setState] = useState('idle')
   const [problem, setProblem] = useState(null)
@@ -107,14 +100,6 @@ function ListenAll({ lang, lesson, t }) {
     h(Problem, null, problem))
 }
 
-/**
- * @param {object} o
- * @param {object} o.lesson - `lesson show`
- * @param {string | undefined} o.session - the open session, when this lesson is one of its items
- * @param {string | undefined} o.item - that plan item's id
- * @param {object[]} o.jobs - the recordings under analysis for this language
- * @param {() => void} o.onChanged
- */
 export function LessonBody({ lang, lesson, session, item, t, onChanged }) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState(null)
@@ -170,7 +155,6 @@ export function LessonBody({ lang, lesson, session, item, t, onChanged }) {
     h(Problem, null, problem))
 }
 
-/** One lesson of the open session, read when its card is opened. */
 export function LessonPanel({ item, session, lang, t, onSent }) {
   const [lesson, setLesson] = useState(null)
   const [problem, setProblem] = useState(null)
@@ -184,7 +168,6 @@ export function LessonPanel({ item, session, lang, t, onSent }) {
   return h(LessonBody, { lang, lesson, session, item: item.id, t, onChanged: () => { setStamp(value => value + 1); onSent() } })
 }
 
-/** The Lessons view: every lesson by unit with what is done; the next one is open. */
 export function Lessons({ lang, version, t }) {
   const [list, setList] = useState(null)
   const [openId, setOpenId] = useState(null)

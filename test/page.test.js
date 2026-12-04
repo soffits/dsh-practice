@@ -25,7 +25,7 @@ test('every kit piece the page uses (K.*) is one the kit provides', async () => 
 
 test('every icon the page asks the kit for is bundled in it', async () => {
   const kit = JSON.parse(await readFile(new URL('../../dsh-plugin-sdk/ui/icons.json', import.meta.url), 'utf8').catch(() => 'null'))
-  if (kit === null) return // the kit's source tree is not beside this one (CI)
+  if (kit === null) return
   const names = new Set(kit.names)
   const used = [...all.matchAll(/icon: '([a-z0-9-]+)'/g)].map(match => match[1]).concat([...all.matchAll(/\['([a-z0-9-]+)', '(?:accent|violet|ok|warn|muted)'\]/g)].map(match => match[1]))
   assert.ok(used.length > 5)
@@ -54,7 +54,6 @@ test('every word the page asks for exists in every language, and no language is 
   assert.ok(keys.size > 100)
   const tables = {}
   for (const tag of ['en', 'fr', 'zh']) tables[tag] = JSON.parse(await readFile(new URL(`../locale/${tag}.json`, import.meta.url), 'utf8')).ui
-  // A counted entry has the forms its language's plural rules use, so languages differ in the suffixes but never in the base keys.
   const base = key => key.replace(PLURAL_FORM, '')
   const bases = table => new Set(Object.keys(table).map(base))
   for (const tag of Object.keys(tables)) {

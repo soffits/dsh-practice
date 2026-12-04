@@ -1,12 +1,3 @@
-/**
- * DeepSeek Harness Host plugin: the language-practice page.
- *
- * A thin page over the `practice` command line (the language-practice project, or anything that
- * answers the same JSON): today's plan, due review cards, a speaking recorder whose clips go to
- * `practice attempt add --audio`, writing answers, finishing a session and progress. The plugin
- * keeps no practice data of its own: every read and write goes through the command, and open pages
- * follow the practice folder through file-system change notices.
- */
 import { homedir } from 'node:os'
 import { delimiter, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -43,7 +34,6 @@ export const Config = z.object({
     .description('The largest recording the page may upload, in megabytes.'),
 })
 
-/** @param {import('@deepseek-ai/cordis').Context} ctx */
 export function apply(ctx, config) {
   const logger = ctx.logger('practice')
   const home = homedir()
@@ -51,7 +41,6 @@ export function apply(ctx, config) {
     const expanded = expandHome(path, home)
     return isAbsolute(expanded) ? expanded : resolve(expanded)
   }
-  // The words come first and need nothing else: without a root the sidebar entry still has its label, and its page says why it is empty.
   const strings = wordsIn(fileURLToPath(new URL('./locale/', import.meta.url)))
   ctx.connection.fetch.register(wordsRoute({ strings, log: error => logger.warn(error.message) }))
   const root = absolute(config.root || process.env.PRACTICE_ROOT || '')
@@ -60,7 +49,6 @@ export function apply(ctx, config) {
     return
   }
   const command = (config.command?.length ? config.command : ['practice']).map((part, i) => (i === 0 && part.startsWith('~/') ? absolute(part) : part))
-  // A command named without a path is looked up on PATH, with the home's own bin folder added.
   const env = { ...process.env, PATH: [process.env.PATH, join(home, '.local', 'bin')].filter(Boolean).join(delimiter) }
   const practice = createPractice({ command, root, env })
   const dataDir = absolute(config.dataDir || '~/.dsh/practice')

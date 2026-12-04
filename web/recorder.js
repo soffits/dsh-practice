@@ -1,22 +1,10 @@
-/**
- * Recording in the browser with MediaRecorder.
- *
- * What a browser can record differs (checked 2026-11): Chrome, Edge and Firefox write WebM/Opus (Firefox
- * also Ogg/Opus), Safari 18.4 and later writes WebM/Opus too, older Safari and every iPhone browser
- * before iOS 18.4 write MP4/AAC. So the type is asked of the browser, never guessed from its name, and
- * the server and speech-check take any of them (ffmpeg reads them all).
- */
-
-/** The preference order: the smallest files that every speech tool reads first. */
 export const MIME_LADDER = Object.freeze(['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'])
 
-/** The first type the browser says it can record, or '' to let it choose its own default. */
 export function pickMime(isTypeSupported) {
   if (typeof isTypeSupported !== 'function') return ''
   return MIME_LADDER.find(type => { try { return isTypeSupported(type) } catch { return false } }) ?? ''
 }
 
-/** Why recording is not possible here, or null: no secure context (a plain http page), no microphone API, no MediaRecorder. */
 export function recordingBlocker(env = globalThis) {
   if (env.isSecureContext === false) return 'insecure'
   if (!env.navigator?.mediaDevices?.getUserMedia) return 'no-microphone'
@@ -24,7 +12,6 @@ export function recordingBlocker(env = globalThis) {
   return null
 }
 
-/** A microphone error as one of a few reasons the page has words for. */
 export function reasonOf(error) {
   switch (error?.name) {
     case 'NotAllowedError': case 'SecurityError': return 'denied'
@@ -34,18 +21,11 @@ export function reasonOf(error) {
   }
 }
 
-/** A short file name stem for a downloaded or uploaded clip, from its media type. */
 export const extensionOf = type => ({ 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a' })[String(type).split(';')[0]] ?? 'audio'
 
-/** Ask for the microphone (this is where the browser asks the person); the stream goes to startRecording or is stopped with `closeStream`. */
 export const openMicrophone = () => navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
 export const closeStream = stream => { for (const track of stream?.getTracks?.() ?? []) track.stop() }
 
-/**
- * Start recording the microphone.
- * @param {{ stream?: MediaStream, onLevel?: (level: number) => void }} [options] - stream: one from `openMicrophone`, else it is opened here
- * @returns {Promise<{ stop: () => Promise<Blob>, cancel: () => void, mime: string }>}
- */
 export async function startRecording({ stream: given, onLevel } = {}) {
   const stream = given ?? await openMicrophone()
   const mime = pickMime(MediaRecorder.isTypeSupported?.bind(MediaRecorder))
@@ -72,7 +52,6 @@ export async function startRecording({ stream: given, onLevel } = {}) {
   }
 }
 
-/** A level between 0 and 1 for a meter, from the live stream; a no-op where the Web Audio API is missing. */
 function levelMeter(stream, onLevel) {
   const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext
   if (!Context) return () => {}

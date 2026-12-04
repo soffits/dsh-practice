@@ -1,4 +1,3 @@
-/** The practice page: header, language and view switches, and the one state every view reads. It re-reads whenever the change stream says the data moved. */
 import { read } from './api.js'
 import { newestFirst } from './reads.js'
 import { Today, Finished } from './today.js'
@@ -11,7 +10,7 @@ const LANG_KEY = 'dsh-practice:lang'
 const VIEWS = ['today', 'lessons', 'review', 'progress']
 
 const storedLang = () => { try { return localStorage.getItem(LANG_KEY) ?? undefined } catch { return undefined } }
-const rememberLang = lang => { try { localStorage.setItem(LANG_KEY, lang) } catch { /* private mode */ } }
+const rememberLang = lang => { try { localStorage.setItem(LANG_KEY, lang) } catch { } }
 
 function NothingYet({ data, t }) {
   const setup = () => ask({ title: t('ask.setupTitle'), lines: [], context: { learner: data.learner?.id } }, t('ask.setupWrite'))
@@ -20,7 +19,6 @@ function NothingYet({ data, t }) {
     data.learner && canAsk() && h('div', { className: 'pr-controls pr-centered' }, h(Btn, { variant: 'primary', size: 'md', onClick: setup }, h(Glyph.chat, { size: 14 }), t('empty.ask'))))
 }
 
-/** @param {{ t: Function, initialView?: string }} props */
 export function Page({ t, initialView }) {
   const [view, setView] = useState(VIEWS.includes(initialView) ? initialView : 'today')
   const [lang, setLang] = useState(storedLang)
@@ -32,10 +30,6 @@ export function Page({ t, initialView }) {
   const stream = K.useEventStream('api/practice/events', bump)
   useEffect(() => { if (stream === 'live') bump() }, [stream, bump])
 
-  // Every read is shown as soon as it lands unless a newer one already was: the read on opening shows at once, and
-  // the one the stream asks for when it connects (or after a change) only refreshes it. A read for a language the
-  // page has since left is dropped. When the page asked for no language (or one not set up), it takes the one the
-  // answer is for, and that answer already is the read for it.
   const reads = useRef(null)
   reads.current ??= newestFirst()
   const adopted = useRef(null)

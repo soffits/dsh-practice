@@ -21,7 +21,6 @@ test('the packed tarball loads from a clean folder and its host entry applies', 
   await mkdir(join(site, 'node_modules', '@deepseek-ai'), { recursive: true })
   execFileSync('tar', ['-xzf', join(dir, packed.filename), '-C', site])
   const installed = join(site, 'package')
-  // The peer comes from the folder above the plugin, as in a DSH profile.
   await symlink(resolve(repo, 'node_modules/@deepseek-ai/schemastery'), join(site, 'node_modules', '@deepseek-ai', 'schemastery'))
   await symlink(installed, join(site, 'node_modules', 'plugin'))
   const files = await readdir(installed)

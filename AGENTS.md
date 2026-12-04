@@ -15,3 +15,4 @@ Folders: `dataDir/jobs` and the practice root are created when missing and watch
 
 Route names: `/api/practice/strings` answered an empty 400 in an early build and the route was named `words`. It is not a reserved name in DSH (other plugins serve `/api/<name>/strings` on the same DSH, and nothing in the connection or web server layer names it); the web server turns any error thrown inside a route handler into an empty 400, so a bug in that early build's handler is the likely cause (not reproduced, the build is gone). `words` stays, since the client calls it.
 
+- No comments in code. Names and structure explain it; keep one only when the code cannot be understood without it, or a file header must carry it (licence, tool directive, shebang). Never add a comment that restates a line, narrates a change or describes the setup.

@@ -7,14 +7,12 @@ import { createPractice } from '../src/practice.js'
 
 export const FAKE = fileURLToPath(new URL('./fixtures/fake-practice.mjs', import.meta.url))
 
-/** A throwaway folder, removed when the test file ends. */
 export async function scratch() {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-practice-test-'))
   after(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
 
-/** A practice adapter on the fake command, with a log of its calls. */
 export async function fakePractice({ env = {} } = {}) {
   const dir = await scratch()
   const root = join(dir, 'root')

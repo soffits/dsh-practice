@@ -1,4 +1,3 @@
-/** Answers that are not spoken: an essay or email typed here, and a score for a reading or listening set done elsewhere. */
 import { write } from './api.js'
 import { countUnits } from './format.js'
 import { Prompt } from './speaking.js'
@@ -9,7 +8,7 @@ const draftKey = (session, item) => `dsh-practice:draft:${session}:${item}`
 function useDraft(session, item) {
   const key = draftKey(session, item)
   const [text, setText] = useState(() => { try { return sessionStorage.getItem(key) ?? '' } catch { return '' } })
-  useEffect(() => { try { text ? sessionStorage.setItem(key, text) : sessionStorage.removeItem(key) } catch { /* private mode */ } }, [key, text])
+  useEffect(() => { try { text ? sessionStorage.setItem(key, text) : sessionStorage.removeItem(key) } catch { } }, [key, text])
   return [text, setText]
 }
 
@@ -91,7 +90,6 @@ export function ObjectivePanel({ item, session, lang, learner, t, onSent }) {
     h(Problem, null, problem))
 }
 
-/** A review block points at the Review tab; any other kind of item is something to do with the tutor. */
 export function OtherPanel({ item, learner, lang, session, t, goReview }) {
   const askHelp = () => ask({ title: t('ask.otherTitle', { task: item.name ?? item.kind }), lines: [item.hint], context: { learner, lang, session, item: item.id } }, t('ask.otherWrite'))
   return h('div', { className: 'pr-other' },

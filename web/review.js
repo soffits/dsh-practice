@@ -1,15 +1,12 @@
-/** Due review cards, one at a time: see the prompt, say or type the answer, look, grade. */
 import { read, write } from './api.js'
 import { Clip, PlayButton } from './player.js'
 import { Btn, Empty, h, K, Problem, React, useEffect, useRef, useState } from './ui.js'
 
 const RATINGS = ['again', 'hard', 'good', 'easy']
-/** Cards the learner judges for herself: there is nothing to type. */
 const SELF_GRADED = ['hear', 'say', 'pick', 'recognise']
 
 const LISTEN_PROMPTED = ['hear', 'dictate', 'pick']
 
-/** The example sentence of a word card, with its own clip. */
 function Example({ example, lang, t }) {
   return h('div', { className: 'pr-example' },
     h('span', { className: 'pr-exampleText' }, h('span', { lang }, example.text), example.gloss && h('span', { className: 'pr-note' }, example.gloss)),
@@ -43,12 +40,6 @@ function Face({ card, revealed, t, lang, picked, onPick }) {
       card.you_wrote && h('p', { className: 'pr-note' }, t('review.youWrote', { text: card.you_wrote }))))
 }
 
-/**
- * @param {object} o
- * @param {string} o.lang
- * @param {string | null} o.session - the open session cards are graded into, if any
- * @param {number} o.version - bumps whenever the data changed; the queue is read again then
- */
 export function Review({ lang, session, version, t }) {
   const [queue, setQueue] = useState(null)
   const [gone, setGone] = useState(() => new Set())

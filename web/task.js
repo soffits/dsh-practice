@@ -1,11 +1,9 @@
-/** One plan item of the open session: its header and, when opened, the panel that fits how it is answered. */
 import { AttemptCard } from './attempt.js'
 import { ObjectivePanel, OtherPanel, WritingPanel } from './answer.js'
 import { LessonPanel } from './lesson.js'
 import { SpeakingPanel } from './speaking.js'
 import { Glyph, P, SkillTile, h, K } from './ui.js'
 
-/** The panel for an item by how it is answered. */
 function Panel(props) {
   const { item } = props
   if (item.kind === 'lesson') return h(LessonPanel, props)
@@ -18,13 +16,6 @@ function Panel(props) {
 export const itemTitle = (item, t) => item.name ?? (item.kind === 'review' ? t(item.new ? 'item.reviewNew' : 'item.review', { n: item.new }) : item.kind === 'drill' ? t('item.drill') : item.task ?? item.kind)
 export const itemSkill = item => item.skill ?? (item.kind === 'review' ? 'review' : item.kind === 'lesson' ? 'lesson' : null)
 
-/**
- * @param {object} o
- * @param {object} o.item - a plan item with `state` and `attempts`
- * @param {boolean} o.open
- * @param {() => void} o.onToggle
- * @param {object[]} o.attempts - the attempts of this item
- */
 export function TaskCard({ item, open, onToggle, attempts, session, lang, learner, t, onSent, onChanged, goReview, names }) {
   const done = item.state === 'done'
   const title = itemTitle(item, t)
