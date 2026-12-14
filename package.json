@@ -1,6 +1,6 @@
 {
   "name": "@soffits/dsh-practice",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "A language-practice page for DeepSeek Harness: today's plan, due review cards, a speaking recorder whose clips go to speech analysis, writing answers, session finish and progress, over the `practice` command line.",
   "type": "module",
   "license": "MIT",
@@ -65,7 +65,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0"
   },
   "peerDependencies": {
     "@deepseek-ai/schemastery": "^3.18.5"

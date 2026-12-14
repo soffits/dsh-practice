@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+
+- Runs on DeepSeek Harness 0.3 as well as 0.2: the supported range now ends below 0.4.0 instead of 0.3.0. Nothing else changed.
+
 ## 0.2.6
 
 - The sidebar entry keeps its label ("Practice") when the plugin serves nothing else: the page's words are now served even with no `root` set, where before the entry showed the bare key `panel`.
