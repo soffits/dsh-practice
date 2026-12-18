@@ -1,3 +1,5 @@
+> **No longer maintained.** This page isn't used any more, so the repository is archived and the npm package is deprecated. The [`practice`](https://github.com/soffits/language-practice) command line it was built on is still maintained.
+
 # @soffits/dsh-practice
 
 A language-practice page for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH), over the [`practice`](https://github.com/soffits/language-practice) command line. It is the part of a practice session that needs no chat turn: you see today's plan, answer due review cards, record a speaking answer in the browser and see its analysis when it lands, type a writing answer, finish the session and watch your progress. Anything that needs a tutor (a prompt, feedback, a plan) is one button that opens a conversation with the assistant about that item.
